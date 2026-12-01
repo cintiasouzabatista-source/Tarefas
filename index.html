@@ -33,13 +33,13 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <div id="mae">
 <div class="top">
 <button class="add" onclick="addTask()">+ Nova Tarefa</button>
-<button class="imp" onclick="importar()">⬇ Importar</button>
-<button class="link" onclick="gerarLink()">🔗 Gerar Link</button>
+<button class="imp" onclick="importar()">⬇ Importar delas</button>
 </div>
-<div class="small">Mãe vê as duas. As tarefas ficam salvas e elas mandam o link no fim do dia, da semana ou do mês.</div>
+<button class="link" style="width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;cursor:pointer" onclick="gerarLinkMae()">🔗 Gerar link pras meninas abrirem o app</button>
+<div class="small" style="margin-top:6px">1. Você gera esse link e manda pra Soso e Rafa<br>2. Elas marcam as tarefas<br>3. Elas mandam o link de volta pra você no fim do dia / semana / mês</div>
 <div id="listaMae"></div>
 <div class="ranking">
-<b>🏆 Ranking do Mês - Só isso que a mamãe acompanha</b>
+<b>🏆 Ranking do Mês</b>
 <p>🥇 Soso: <b id="pSoso">0</b> pontos <span class="pill" id="winSoso">Líder</span></p>
 <div class="bar"><i id="barSoso" style="width:0%"></i></div>
 <p>🥈 Rafa: <b id="pRafa">0</b> pontos <span class="pill" id="winRafa" style="display:none;background:#ec4899">Líder</span></p>
@@ -47,9 +47,9 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <p class="small" id="msgPremio">Empate</p>
 <hr>
 <p><b>💌 Recados pra Mamãe:</b></p><div id="recados" class="small">Nenhum ainda</div>
-<button class="limpar" style="width:100%;padding:10px;border-radius:10px;margin-top:10px;font-weight:700" onclick="zerarMes()">🔄 Zerar mês (começar novo mês)</button>
+<button class="limpar" style="width:100%;padding:10px;border-radius:10px;margin-top:10px;font-weight:700" onclick="zerarMes()">🔄 Zerar mês</button>
 </div>
-<input type="text" id="linkBox" placeholder="Cole aqui o link que Soso / Rafa mandou">
+<input type="text" id="linkBox" placeholder="Cole aqui o link que Soso / Rafa mandou de volta">
 </div>
 
 <!-- SOSO -->
@@ -67,7 +67,8 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <p><b>Recado pra Mamãe 💌</b></p>
 <textarea id="msgSoso" placeholder="Escreva um recadinho pra mamãe..."></textarea>
 <button class="send" onclick="enviarRecado('Soso')">Enviar como Soso</button>
-<button class="send" style="background:#22c55e" onclick="gerarLink()">🔗 Enviar link pra Mamãe (dia / semana / mês)</button>
+<button class="send" style="background:#22c55e" onclick="gerarLinkFilha()">🔗 Enviar link pra Mamãe (dia / semana / mês)</button>
+<p class="small">Esse link é você mandando suas tarefas de volta pra mamãe.</p>
 </div>
 
 <!-- RAFA -->
@@ -85,7 +86,8 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <p><b>Recado pra Mamãe 💌</b></p>
 <textarea id="msgRafa" placeholder="Escreva um recadinho pra mamãe..."></textarea>
 <button class="send" onclick="enviarRecado('Rafa')">Enviar como Rafa</button>
-<button class="send" style="background:#22c55e" onclick="gerarLink()">🔗 Enviar link pra Mamãe (dia / semana / mês)</button>
+<button class="send" style="background:#22c55e" onclick="gerarLinkFilha()">🔗 Enviar link pra Mamãe (dia / semana / mês)</button>
+<p class="small">Esse link é você mandando suas tarefas de volta pra mamãe.</p>
 </div>
 </div>
 
@@ -104,7 +106,7 @@ m+=`<div class="task"><span>${t}</span><label><input type="checkbox" ${cs} oncha
 s+=`<div class="task"><span>${t}</span><input type="checkbox" ${cs} onchange="toggle(${i},'Soso')"></div>`;
 r+=`<div class="task"><span>${t}</span><input type="checkbox" ${cr} onchange="toggle(${i},'Rafa')"></div>`;
 });
-document.getElementById('listaMae').innerHTML=m||'Nenhuma tarefa ainda. Clique em + Nova Tarefa';
+document.getElementById('listaMae').innerHTML=m||'Nenhuma tarefa ainda.';
 document.getElementById('listaSoso').innerHTML=s; document.getElementById('listaRafa').innerHTML=r;
 let pS=tarefas.filter((_,i)=>feito[i+'-Soso']).length; let pR=tarefas.filter((_,i)=>feito[i+'-Rafa']).length;
 document.getElementById('pSoso').innerText=pS; document.getElementById('pRafa').innerText=pR;
@@ -117,9 +119,11 @@ function toggle(i,quem){feito[i+'-'+quem]=!feito[i+'-'+quem]; save();}
 function addTask(){let n=prompt('Nova tarefa:'); if(n){tarefas.push(n); save();}}
 function delTask(i){if(confirm('Excluir essa tarefa?')){tarefas.splice(i,1); let nf={}; Object.keys(feito).forEach(k=>{let [idx,q]=k.split('-'); idx=parseInt(idx); if(idx<i) nf[k]=feito[k]; if(idx>i) nf[(idx-1)+'-'+q]=feito[k];}); feito=nf; save();}}
 function mood(qu,btn,txt){humores[qu]=txt; document.querySelectorAll('#faces'+qu.charAt(0).toUpperCase()+qu.slice(1)+' button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); localStorage.setItem('humores',JSON.stringify(humores)); alert('Humor salvo: '+txt);}
-function enviarRecado(quem){let id=quem==='Soso'?'msgSoso':'msgRafa'; let t=document.getElementById(id).value.trim(); if(!t) return alert('Escreva o recadinho primeiro 💌'); recadosArr.push({quem,texto:t,humor:humores[quem.toLowerCase()]||''}); document.getElementById(id).value=''; save(); alert('Recado enviado pra mamãe! 💌');}
-function gerarLink(){let dados=btoa(unescape(encodeURIComponent(JSON.stringify({tarefas,feito,recados:recadosArr})))); let link=location.href.split('#')[0]+'#'+dados; if(navigator.clipboard) navigator.clipboard.writeText(link); prompt('Copie esse link e mande pra mamãe - vale pro dia, semana ou mês, nada se perde:',link);}
-function importar(){let v=(document.getElementById('linkBox').value.trim()||''); let hash=v.includes('#')?v.split('#')[1]:v; if(!hash && location.hash) hash=location.hash.slice(1); if(!hash){let c=prompt('Cole o link que Soso / Rafa mandou:'); if(!c) return; hash=c.split('#')[1]||'';} try{let d=JSON.parse(decodeURIComponent(escape(atob(hash)))); tarefas=d.tarefas; feito=d.feito; recadosArr=d.recados||[]; save(); alert('Importado! ✅ Ranking atualizado.');}catch(e){alert('Link inválido, tenta de novo');}}
+function enviarRecado(quem){let id=quem==='Soso'?'msgSoso':'msgRafa'; let t=document.getElementById(id).value.trim(); if(!t) return alert('Escreva o recadinho primeiro 💌'); recadosArr.push({quem,texto:t,humor:humores[quem.toLowerCase()]||''}); document.getElementById(id).value=''; save(); alert('Recado salvo! Vai junto no link pra mamãe 💌');}
+function makeLink(){let dados=btoa(unescape(encodeURIComponent(JSON.stringify({tarefas,feito,recados:recadosArr})))); return location.href.split('#')[0]+'#'+dados;}
+function gerarLinkMae(){let link=makeLink(); if(navigator.clipboard) navigator.clipboard.writeText(link); prompt('MAMÃE: Copie e mande esse link pras meninas abrirem o app:',link);}
+function gerarLinkFilha(){let link=makeLink(); if(navigator.clipboard) navigator.clipboard.writeText(link); prompt('FILHA: Copie e mande esse link de volta pra mamãe - vale pro dia, semana ou mês, nada se perde:',link);}
+function importar(){let v=(document.getElementById('linkBox').value.trim()||''); let hash=v.includes('#')?v.split('#')[1]:v; if(!hash && location.hash) hash=location.hash.slice(1); if(!hash){let c=prompt('Cole o link que Soso / Rafa mandou de volta:'); if(!c) return; hash=c.split('#')[1]||'';} try{let d=JSON.parse(decodeURIComponent(escape(atob(hash)))); tarefas=d.tarefas; feito=d.feito; recadosArr=d.recados||[]; save(); alert('Importado! ✅ Ranking atualizado.');}catch(e){alert('Link inválido, tenta de novo');}}
 function zerarMes(){if(confirm('Zerar os pontos e começar um novo mês? As tarefas continuam, só os pontos zeram.')){feito={}; recadosArr=[]; save();}}
 if(location.hash.length>10){try{let d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1))))); tarefas=d.tarefas; feito=d.feito; recadosArr=d.recados||[]; save();}catch(e){}}
 render();
