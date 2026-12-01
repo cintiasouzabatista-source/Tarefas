@@ -11,6 +11,8 @@ h1{color:#7c3aed;margin:0;font-size:22px} .sub{color:#666;font-size:13px}
 .tabs{display:flex;gap:6px;margin:12px 0} .tabs button{flex:1;padding:10px;border:0;border-radius:10px;background:#eee;font-weight:700;cursor:pointer} .tabs button.on{background:#7c3aed;color:#fff}
 .top{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap} .top button{padding:10px 10px;border:0;border-radius:10px;font-weight:700;cursor:pointer;flex:1} .add{background:#7c3aed;color:#fff} .imp{background:#22c55e;color:#fff} .linkSoso{background:#7c3aed;color:#fff} .linkRafa{background:#ec4899;color:#fff} .limpar{background:#fee2e2;color:#991b1b}
 .task{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #eee} .task span{flex:1} .task input{width:22px;height:22px}
+/* SÓ RISCAR */
+.task.feita span{text-decoration:line-through;opacity:.5}
 .ranking{background:#fff7cc;border-radius:12px;padding:12px;margin-top:14px;border:2px solid #fde68a} .bar{height:12px;background:#eee;border-radius:20px;overflow:hidden} .bar i{display:block;height:100%;background:#7c3aed}
 .faces{display:flex;gap:8px;margin:10px 0} .faces button{font-size:28px;background:#f5f5f5;border:2px solid transparent;border-radius:12px;padding:10px 4px;flex:1;cursor:pointer} .faces button.sel{border-color:#7c3aed;background:#ede9fe}
 textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:6px} .send{background:#7c3aed;color:#fff;width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;margin-top:8px}
@@ -22,28 +24,22 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <body>
 <div class="card">
 <h1>🏠 Tarefas de Casa</h1>
-<div class="sub" id="subTitulo">Cada tarefa = 1 ponto • Quem fizer mais no mês será premiada • Valor decidido pela mãe no fim do mês</div>
-
-<!-- ABAS SÓ APARECEM PRA MÃE -->
+<div class="sub" id="subTitulo">Cada tarefa = 1 ponto • Quem fizer mais no mês será premiada</div>
 <div class="tabs" id="tabs">
 <button id="tMae" class="on" onclick="show('mae')">Mãe</button>
 <button id="tSoso" onclick="show('soso')">Soso</button>
 <button id="tRafa" onclick="show('rafa')">Rafa</button>
 </div>
-
-<!-- MÃE -->
 <div id="mae">
 <div class="top">
 <button class="add" onclick="addTask()">+ Nova Tarefa</button>
 <button class="imp" onclick="importar()">⬇ Importar delas</button>
 </div>
-<p><b>1. Mande o link pra cada uma:</b></p>
 <div class="top">
 <button class="linkSoso" onclick="gerarLinkMae('soso')">🔗 Link da Soso</button>
 <button class="linkRafa" onclick="gerarLinkMae('rafa')">🔗 Link da Rafa</button>
 </div>
 <div id="linkMaeBox" class="linkBox hidden"></div>
-<div class="small">Cada link abre SÓ na tela daquela menina, sem mostrar o modo Mãe. Elas marcam e mandam o link de volta no fim do dia / semana / mês.</div>
 <div id="listaMae"></div>
 <div class="ranking">
 <b>🏆 Ranking do Mês</b>
@@ -58,73 +54,60 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 </div>
 <input type="text" id="linkBox" placeholder="Cole aqui o link que Soso / Rafa mandou de volta">
 </div>
-
-<!-- SOSO -->
 <div id="soso" class="hidden">
 <h3>Olá, Soso! 💜</h3>
-<p class="small">Só as suas tarefas aparecem aqui.</p>
 <div id="listaSoso"></div>
 <p><b>Como você está hoje?</b></p>
 <div class="faces" id="facesSoso">
-<button onclick="mood('soso',this,'😊 Feliz')">😊<br><span style="font-size:11px">Feliz</span></button>
-<button onclick="mood('soso',this,'😐 Mais ou menos')">😐<br><span style="font-size:11px">Mais ou menos</span></button>
-<button onclick="mood('soso',this,'😢 Triste')">😢<br><span style="font-size:11px">Triste</span></button>
-<button onclick="mood('soso',this,'😩 Cansada')">😩<br><span style="font-size:11px">Cansada</span></button>
+<button onclick="mood('soso',this,'😊 Feliz')">😊</button>
+<button onclick="mood('soso',this,'😐 Mais ou menos')">😐</button>
+<button onclick="mood('soso',this,'😢 Triste')">😢</button>
+<button onclick="mood('soso',this,'😩 Cansada')">😩</button>
 </div>
 <p><b>Recado pra Mamãe 💌</b></p>
-<textarea id="msgSoso" placeholder="Escreva um recadinho pra mamãe..."></textarea>
+<textarea id="msgSoso" placeholder="Escreva um recadinho..."></textarea>
 <button class="send" onclick="enviarRecado('Soso')">Enviar como Soso</button>
 <button class="send" style="background:#22c55e" onclick="gerarLinkFilha()">🔗 Enviar link pra Mamãe</button>
 <div id="linkFilhaBox" class="linkBox hidden"></div>
-<p class="small">Esse link curtinho é você mandando suas tarefas de volta pra mamãe.</p>
 </div>
-
-<!-- RAFA -->
 <div id="rafa" class="hidden">
 <h3>Olá, Rafa! 💖</h3>
-<p class="small">Só as suas tarefas aparecem aqui.</p>
 <div id="listaRafa"></div>
 <p><b>Como você está hoje?</b></p>
 <div class="faces" id="facesRafa">
-<button onclick="mood('rafa',this,'😊 Feliz')">😊<br><span style="font-size:11px">Feliz</span></button>
-<button onclick="mood('rafa',this,'😐 Mais ou menos')">😐<br><span style="font-size:11px">Mais ou menos</span></button>
-<button onclick="mood('rafa',this,'😢 Triste')">😢<br><span style="font-size:11px">Triste</span></button>
-<button onclick="mood('rafa',this,'😩 Cansada')">😩<br><span style="font-size:11px">Cansada</span></button>
+<button onclick="mood('rafa',this,'😊 Feliz')">😊</button>
+<button onclick="mood('rafa',this,'😐 Mais ou menos')">😐</button>
+<button onclick="mood('rafa',this,'😢 Triste')">😢</button>
+<button onclick="mood('rafa',this,'😩 Cansada')">😩</button>
 </div>
 <p><b>Recado pra Mamãe 💌</b></p>
-<textarea id="msgRafa" placeholder="Escreva um recadinho pra mamãe..."></textarea>
+<textarea id="msgRafa" placeholder="Escreva um recadinho..."></textarea>
 <button class="send" onclick="enviarRecado('Rafa')">Enviar como Rafa</button>
 <button class="send" style="background:#22c55e" onclick="gerarLinkFilha()">🔗 Enviar link pra Mamãe</button>
 <div id="linkFilhaBox2" class="linkBox hidden"></div>
-<p class="small">Esse link curtinho é você mandando suas tarefas de volta pra mamãe.</p>
 </div>
 </div>
-
 <script>
 const DEFAULT=["Lavar Louça","Guardar Louça","Arrumar a Cama","Arrumar o Quarto","Guardar os Brinquedos","Varrer o Chão","Passar Pano","Tirar o Lixo","Dar Comida pro Pet","Regar as Plantas","Dobrar Roupa","Ajudar a Pôr a Mesa"];
 let tarefas = JSON.parse(localStorage.getItem('tarefas')||JSON.stringify(DEFAULT));
 let feito = JSON.parse(localStorage.getItem('feito')||'{}');
 let recadosArr = JSON.parse(localStorage.getItem('recados')||'[]');
 let humores = JSON.parse(localStorage.getItem('humores')||'{}');
-
-// QUEM ABRIU? Se o link tem ?para=soso ou ?para=rafa, trava só naquela tela
 let params = new URLSearchParams(location.search);
-let para = params.get('para'); // soso ou rafa
+let para = params.get('para');
 let modoTravado = (para==='soso'||para==='rafa') ? para : null;
-
 function save(){localStorage.setItem('tarefas',JSON.stringify(tarefas));localStorage.setItem('feito',JSON.stringify(feito));localStorage.setItem('recados',JSON.stringify(recadosArr));localStorage.setItem('humores',JSON.stringify(humores));render();}
-function show(v){
-  if(modoTravado) v=modoTravado; // não deixa trocar se veio pelo link da menina
-  ['mae','soso','rafa'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==v));
-  ['Mae','Soso','Rafa'].forEach(n=>document.getElementById('t'+n).classList.toggle('on',n.toLowerCase()===v));
-}
+function show(v){ if(modoTravado) v=modoTravado; ['mae','soso','rafa'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==v)); ['Mae','Soso','Rafa'].forEach(n=>document.getElementById('t'+n).classList.toggle('on',n.toLowerCase()===v)); }
 function render(){
 let m='',s='',r='';
 tarefas.forEach((t,i)=>{
 let cs=feito[i+'-Soso']?'checked':''; let cr=feito[i+'-Rafa']?'checked':'';
-m+=`<div class="task"><span>${t}</span><label><input type="checkbox" ${cs} onchange="toggle(${i},'Soso')"> Soso</label><label><input type="checkbox" ${cr} onchange="toggle(${i},'Rafa')"> Rafa</label><button class="del" onclick="delTask(${i})">🗑️</button></div>`;
-s+=`<div class="task"><span>${t}</span><input type="checkbox" ${cs} onchange="toggle(${i},'Soso')"></div>`;
-r+=`<div class="task"><span>${t}</span><input type="checkbox" ${cr} onchange="toggle(${i},'Rafa')"></div>`;
+let clsS=feito[i+'-Soso']?'task feita':'task'; let clsR=feito[i+'-Rafa']?'task feita':'task';
+let mS=feito[i+'-Soso']?'<s>Soso</s>':'Soso'; let mR=feito[i+'-Rafa']?'<s>Rafa</s>':'Rafa';
+let clsM=(feito[i+'-Soso']&&feito[i+'-Rafa'])?'task feita':'task';
+m+=`<div class="${clsM}"><span>${t}</span><label><input type="checkbox" ${cs} onchange="toggle(${i},'Soso')"> ${mS}</label><label><input type="checkbox" ${cr} onchange="toggle(${i},'Rafa')"> ${mR}</label><button class="del" onclick="delTask(${i})">🗑️</button></div>`;
+s+=`<div class="${clsS}"><span>${t}</span><input type="checkbox" ${cs} onchange="toggle(${i},'Soso')"></div>`;
+r+=`<div class="${clsR}"><span>${t}</span><input type="checkbox" ${cr} onchange="toggle(${i},'Rafa')"></div>`;
 });
 document.getElementById('listaMae').innerHTML=m||'Nenhuma tarefa ainda.';
 document.getElementById('listaSoso').innerHTML=s; document.getElementById('listaRafa').innerHTML=r;
@@ -132,21 +115,18 @@ let pS=tarefas.filter((_,i)=>feito[i+'-Soso']).length; let pR=tarefas.filter((_,
 document.getElementById('pSoso').innerText=pS; document.getElementById('pRafa').innerText=pR;
 let max=Math.max(pS,pR,1); document.getElementById('barSoso').style.width=(pS/max*100)+'%'; document.getElementById('barRafa').style.width=(pR/max*100)+'%';
 document.getElementById('winSoso').style.display=pS>=pR&&pS>0?'inline':'none'; document.getElementById('winRafa').style.display=pR>pS?'inline':'none';
-document.getElementById('msgPremio').innerText=pS>pR?`Soso está ganhando e será premiada no fim do mês!`:pR>pS?`Rafa está ganhando e será premiada no fim do mês!`:`Empate - sem vencedora ainda`;
+document.getElementById('msgPremio').innerText=pS>pR?`Soso está ganhando!`:pR>pS?`Rafa está ganhando!`:`Empate`;
 document.getElementById('recados').innerHTML=recadosArr.length?recadosArr.map(x=>`• <b>${x.quem}</b> ${x.humor||''}: ${x.texto}`).join('<br>'):'Nenhum ainda';
 }
 function toggle(i,quem){feito[i+'-'+quem]=!feito[i+'-'+quem]; save();}
 function addTask(){let n=prompt('Nova tarefa:'); if(n){tarefas.push(n); save();}}
 function delTask(i){if(confirm('Excluir essa tarefa?')){tarefas.splice(i,1); let nf={}; Object.keys(feito).forEach(k=>{let [idx,q]=k.split('-'); idx=parseInt(idx); if(idx<i) nf[k]=feito[k]; if(idx>i) nf[(idx-1)+'-'+q]=feito[k];}); feito=nf; save();}}
 function mood(qu,btn,txt){humores[qu]=txt; document.querySelectorAll('#faces'+qu.charAt(0).toUpperCase()+qu.slice(1)+' button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); localStorage.setItem('humores',JSON.stringify(humores)); alert('Humor salvo: '+txt);}
-function enviarRecado(quem){let id=quem==='Soso'?'msgSoso':'msgRafa'; let t=document.getElementById(id).value.trim(); if(!t) return alert('Escreva o recadinho primeiro 💌'); recadosArr.push({quem,texto:t,humor:humores[quem.toLowerCase()]||''}); document.getElementById(id).value=''; save(); alert('Recado salvo! Vai junto no link pra mamãe 💌');}
-
-// LINK CURTO: só manda os números das tarefas feitas, não o código gigante
-// Ex: ?para=soso#s=0,2,5&r=1,3
+function enviarRecado(quem){let id=quem==='Soso'?'msgSoso':'msgRafa'; let t=document.getElementById(id).value.trim(); if(!t) return alert('Escreva o recadinho primeiro 💌'); recadosArr.push({quem,texto:t,humor:humores[quem.toLowerCase()]||''}); document.getElementById(id).value=''; save(); alert('Recado salvo!');}
 function makeShortLink(paraDestino){
   let s=[], r=[];
   tarefas.forEach((_,i)=>{ if(feito[i+'-Soso']) s.push(i); if(feito[i+'-Rafa']) r.push(i); });
-  let extras = tarefas.slice(DEFAULT.length).join('|'); // só tarefas novas que a mãe criou
+  let extras = tarefas.slice(DEFAULT.length).join('|');
   let rec = recadosArr.map(x=>x.quem+':'+x.texto).join('|');
   let base = location.href.split('?')[0].split('#')[0];
   let hash = 's='+s.join(',')+'&r='+r.join(',');
@@ -157,10 +137,9 @@ function makeShortLink(paraDestino){
 function gerarLinkMae(quem){
   let link = makeShortLink(quem);
   let box=document.getElementById('linkMaeBox'); box.classList.remove('hidden');
-  box.innerHTML=`Link da <b>${quem==='soso'?'Soso':'Rafa'}</b> (curtinho, abre só na tela dela):<br><b>${link}</b><br><button onclick="copiarLink('${link}')" style="margin-top:6px;padding:8px 12px;border:0;border-radius:8px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar e mandar no WhatsApp</button>`;
+  box.innerHTML=`Link da <b>${quem==='soso'?'Soso':'Rafa'}</b>:<br><b>${link}</b><br><button onclick="copiarLink('${link}')" style="margin-top:6px;padding:8px 12px;border:0;border-radius:8px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar</button>`;
 }
 function gerarLinkFilha(){
-  // Filha manda de volta pra mãe - sem para, pra mãe abrir no modo mãe
   let s=[], r=[];
   tarefas.forEach((_,i)=>{ if(feito[i+'-Soso']) s.push(i); if(feito[i+'-Rafa']) r.push(i); });
   let extras = tarefas.slice(DEFAULT.length).join('|');
@@ -169,18 +148,16 @@ function gerarLinkFilha(){
   let hash = 's='+s.join(',')+'&r='+r.join(',');
   if(extras) hash+='&x='+encodeURIComponent(extras);
   if(rec) hash+='&m='+encodeURIComponent(rec);
-  let link = base+'#'+hash; // sem ?para = abre como mãe
-  let box = document.getElementById('linkFilhaBox')||document.getElementById('linkFilhaBox2');
-  // mostra nas duas caixas possíveis
-  document.querySelectorAll('#linkFilhaBox, #linkFilhaBox2').forEach(b=>{b.classList.remove('hidden'); b.innerHTML=`Seu link pra mamãe:<br><b>${link}</b><br><button onclick="copiarLink('${link}')" style="margin-top:6px;padding:8px 12px;border:0;border-radius:8px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar e mandar pra mamãe</button>`;});
+  let link = base+'#'+hash;
+  document.querySelectorAll('#linkFilhaBox, #linkFilhaBox2').forEach(b=>{b.classList.remove('hidden'); b.innerHTML=`Seu link pra mamãe:<br><b>${link}</b><br><button onclick="copiarLink('${link}')" style="margin-top:6px;padding:8px 12px;border:0;border-radius:8px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar</button>`;});
 }
-function copiarLink(l){ if(navigator.clipboard) navigator.clipboard.writeText(l); alert('Link copiado! Agora cola no WhatsApp 📋'); }
+function copiarLink(l){ if(navigator.clipboard) navigator.clipboard.writeText(l); alert('Link copiado!'); }
 function importar(){
   let v=(document.getElementById('linkBox').value.trim()||'');
   let hash=v.includes('#')?v.split('#')[1]:v;
   if(!hash && location.hash) hash=location.hash.slice(1);
-  if(!hash){let c=prompt('Cole o link que Soso / Rafa mandou de volta:'); if(!c) return; hash=c.split('#')[1]||'';}
-  try{ aplicarHash(hash); alert('Importado! ✅ Ranking atualizado.'); }catch(e){alert('Link inválido, tenta de novo');}
+  if(!hash){let c=prompt('Cole o link que Soso / Rafa mandou:'); if(!c) return; hash=c.split('#')[1]||'';}
+  try{ aplicarHash(hash); alert('Importado! ✅ Ranking atualizado.'); }catch(e){alert('Link inválido');}
 }
 function aplicarHash(hash){
   let p=new URLSearchParams(hash);
@@ -193,17 +170,13 @@ function aplicarHash(hash){
   if(m){ recadosArr=m.split('|').map(t=>{let [quem,...rest]=t.split(':'); return {quem,texto:rest.join(':')}}); }
   save();
 }
-function zerarMes(){if(confirm('Zerar os pontos e começar um novo mês? As tarefas continuam, só os pontos zeram.')){feito={}; recadosArr=[]; save();}}
-
-// Se abriu com link, aplica os dados e trava no modo da menina
+function zerarMes(){if(confirm('Zerar os pontos e começar um novo mês?')){feito={}; recadosArr=[]; save();}}
 if(location.hash.length>2){ try{ aplicarHash(location.hash.slice(1)); }catch(e){} }
 if(modoTravado){
   document.getElementById('tabs').style.display='none';
-  document.getElementById('subTitulo').innerText = modoTravado==='soso' ? 'Olá Soso! Marque suas tarefas 💜' : 'Olá Rafa! Marque suas tarefas 💖';
+  document.getElementById('subTitulo').innerText = modoTravado==='soso' ? 'Olá Soso! 💜' : 'Olá Rafa! 💖';
   show(modoTravado);
-} else {
-  show('mae');
-}
+} else { show('mae'); }
 render();
 </script>
 </body>
