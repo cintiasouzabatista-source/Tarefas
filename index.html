@@ -21,13 +21,12 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 .small{font-size:12px;color:#666} .hidden{display:none} .pill{background:#7c3aed;color:#fff;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
 .del{border:0;background:none;font-size:16px;cursor:pointer}
 .linkBox{background:#f0fdf4;border:2px dashed #22c55e;padding:12px;border-radius:10px;margin-top:8px;text-align:center}
-.codigo{font-size:22px;font-weight:800;background:#fff;padding:8px 12px;border-radius:10px;display:inline-block;margin:8px 0;border:2px solid #22c55e;word-break:break-all}
+.codigo{font-size:26px;font-weight:800;letter-spacing:1px;background:#fff;padding:8px 12px;border-radius:10px;display:inline-block;margin:8px 0;border:2px solid #22c55e;word-break:break-all}
 .modalBg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
 .modalBg.open{display:flex}
-.modal{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:18px;max-height:90vh;overflow:auto}
+.modal{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:18px}
 .modal h3{margin:0 0 8px;color:#7c3aed} .modal input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
-.modalBtns{display:flex;gap:8px;margin-top:12px} .modalBtns button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:700;cursor:pointer} .btnOk{background:#7c3aed;color:#fff} .btnCan{background:#eee} .btnCopy{background:#22c55e;color:#fff;width:100%;padding:14px;border:0;border-radius:10px;font-weight:800;font-size:16px;margin-top:10px}
-.previewBox{background:#f8f7ff;border-radius:10px;padding:10px;margin:10px 0;font-size:14px}
+.modalBtns{display:flex;gap:8px;margin-top:12px} .modalBtns button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:700;cursor:pointer} .btnOk{background:#7c3aed;color:#fff} .btnCan{background:#eee}
 .recado{background:#fdf4ff;border-radius:10px;padding:10px;margin:8px 0} .respMae{background:#dcfce7;border-radius:10px;padding:8px;margin-top:6px} .respRow{display:flex;gap:6px;margin-top:6px} .respRow input{flex:1;padding:9px} .respRow button{padding:9px 12px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700}
 </style>
 </head>
@@ -47,9 +46,10 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <button class="imp" onclick="abrirModalImportar()">⬇ Importar delas</button>
 </div>
 <div class="top">
-<button class="linkSoso" onclick="abrirPreviewMae('soso')">👀 Ver antes / Link da Soso</button>
-<button class="linkRafa" onclick="abrirPreviewMae('rafa')">👀 Ver antes / Link da Rafa</button>
+<button class="linkSoso" onclick="gerarLinkMae('soso')">🔗 Link da Soso</button>
+<button class="linkRafa" onclick="gerarLinkMae('rafa')">🔗 Link da Rafa</button>
 </div>
+<div id="linkMaeBox" class="linkBox hidden"></div>
 <div class="small">Lista em ordem alfabética A-Z</div>
 <div id="listaMae"></div>
 <div class="ranking">
@@ -80,7 +80,8 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <p><b>Recado pra Mamãe 💌</b></p>
 <textarea id="msgSoso" placeholder="Escreva um recadinho..."></textarea>
 <button class="send" onclick="enviarRecado('Soso')">Enviar como Soso</button>
-<button class="send" style="background:#22c55e" onclick="abrirPreviewFilha()">👀 Ver antes de mandar pra Mamãe</button>
+<button class="send" style="background:#22c55e" onclick="gerarLinkFilha()">🔗 Mandar código pra Mamãe</button>
+<div id="linkFilhaBox" class="linkBox hidden"></div>
 <div id="conversaSoso"></div>
 </div>
 
@@ -99,7 +100,8 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 <p><b>Recado pra Mamãe 💌</b></p>
 <textarea id="msgRafa" placeholder="Escreva um recadinho..."></textarea>
 <button class="send" onclick="enviarRecado('Rafa')">Enviar como Rafa</button>
-<button class="send" style="background:#22c55e" onclick="abrirPreviewFilha()">👀 Ver antes de mandar pra Mamãe</button>
+<button class="send" style="background:#22c55e" onclick="gerarLinkFilha()">🔗 Mandar código pra Mamãe</button>
+<div id="linkFilhaBox2" class="linkBox hidden"></div>
 <div id="conversaRafa"></div>
 </div>
 </div>
@@ -115,18 +117,6 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 </div>
 </div>
 </div>
-
-<div class="modalBg" id="previewBg">
-<div class="modal">
-<h3 id="previewTitulo">👀 Confira antes de mandar</h3>
-<div id="previewConteudo"></div>
-<div class="small" style="margin-top:8px">Código que vai junto:</div>
-<div class="codigo" id="previewCodigo"></div>
-<button class="btnCopy" id="previewBtnCopiar" onclick="copiarPreview()">📋 Copiar e mandar no WhatsApp</button>
-<div class="modalBtns"><button class="btnCan" onclick="fecharPreview()">Voltar / Cancelar</button></div>
-</div>
-</div>
-
 <div class="modalBg" id="toastBg"><div class="modal" style="text-align:center"><h3 id="toastTxt">Pronto!</h3><div class="modalBtns"><button class="btnOk" onclick="document.getElementById('toastBg').classList.remove('open')">OK</button></div></div></div>
 
 <script>
@@ -139,7 +129,6 @@ let params = new URLSearchParams(location.search);
 let para = params.get('para');
 let modoTravado = (para==='soso'||para==='rafa') ? para : null;
 let modalAcao = null;
-let linkParaCopiar = '';
 function toast(t){ document.getElementById('toastTxt').innerText=t; document.getElementById('toastBg').classList.add('open'); }
 function abrirModal(titulo,texto,placeholder,acao,valor=''){ document.getElementById('modalTitulo').innerText=titulo; document.getElementById('modalTexto').innerText=texto; let inp=document.getElementById('modalInput'); inp.value=valor; inp.placeholder=placeholder||''; modalAcao=acao; document.getElementById('modalBg').classList.add('open'); setTimeout(()=>inp.focus(),100); }
 function fecharModal(){ document.getElementById('modalBg').classList.remove('open'); }
@@ -147,32 +136,6 @@ function confirmarModal(){ let v=document.getElementById('modalInput').value.tri
 function ordenarTarefas(){ tarefas.sort((a,b)=>a.localeCompare(b,'pt-BR')); }
 function save(){ ordenarTarefas(); localStorage.setItem('tarefas',JSON.stringify(tarefas));localStorage.setItem('feito',JSON.stringify(feito));localStorage.setItem('recados',JSON.stringify(recadosArr));localStorage.setItem('humores',JSON.stringify(humores));render();}
 function show(v){ if(modoTravado) v=modoTravado; ['mae','soso','rafa'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==v)); ['Mae','Soso','Rafa'].forEach(n=>document.getElementById('t'+n).classList.toggle('on',n.toLowerCase()===v)); }
-function abrirPreviewMae(quem){
-  let codigo = makeCodigo();
-  let link = makeLink(quem, codigo);
-  linkParaCopiar = link;
-  let nome = quem==='soso'?'Soso':'Rafa';
-  let feitas = tarefas.filter((_,i)=>feito[i+'-'+(quem==='soso'?'Soso':'Rafa')]);
-  document.getElementById('previewTitulo').innerText = '👀 Preview - Link da '+nome;
-  document.getElementById('previewConteudo').innerHTML = `<div class="previewBox"><b>Vai mandar pra ${nome}:</b><br>✅ Tarefas feitas dela: ${feitas.length} - ${feitas.join(', ')||'nenhuma ainda'}<br>📋 Total de tarefas na lista: ${tarefas.length}<br>💌 Recados: ${recadosArr.length?recadosArr.map(r=>r.quem+': '+r.texto).join(' | '):'nenhum'}<br><span class="small">Ela vai abrir SÓ na tela dela, sem ver o modo Mãe e sem ver os pontos da outra.</span></div>`;
-  document.getElementById('previewCodigo').innerText = codigo;
-  document.getElementById('previewBg').classList.add('open');
-}
-function abrirPreviewFilha(){
-  let quem = modoTravado || (!document.getElementById('soso').classList.contains('hidden') ? 'soso' : 'rafa');
-  let nome = quem==='soso'?'Soso':'Rafa';
-  let codigo = makeCodigo();
-  let base = location.href.split('?')[0].split('#')[0];
-  let link = base+'#'+encodeURIComponent(codigo);
-  linkParaCopiar = link;
-  let feitas = tarefas.filter((_,i)=>feito[i+'-'+(quem==='soso'?'Soso':'Rafa')]);
-  document.getElementById('previewTitulo').innerText = '👀 Preview - Mandar pra Mamãe';
-  document.getElementById('previewConteudo').innerHTML = `<div class="previewBox"><b>Você, ${nome}, vai mandar:</b><br>✅ Suas tarefas feitas: ${feitas.length} - ${feitas.join(', ')||'nenhuma ainda'}<br>⭐ Seus pontos: ${feitas.length}<br>💌 Seus recados: ${recadosArr.filter(r=>r.quem===nome).map(r=>r.texto).join(' | ')||'nenhum'}<br><span class="small">Mamãe vai ver só o seu, e vai poder responder seu recado.</span></div>`;
-  document.getElementById('previewCodigo').innerText = codigo;
-  document.getElementById('previewBg').classList.add('open');
-}
-function fecharPreview(){ document.getElementById('previewBg').classList.remove('open'); }
-function copiarPreview(){ if(navigator.clipboard) navigator.clipboard.writeText(linkParaCopiar); fecharPreview(); toast('Copiado! Agora cola no WhatsApp 📋'); }
 function render(){
 ordenarTarefas();
 let ordem = tarefas.map((t,i)=>({t,i})).sort((a,b)=>a.t.localeCompare(b.t,'pt-BR'));
@@ -219,6 +182,19 @@ function makeCodigo(){
   return 'S'+s.join(',')+'|R'+r.join(',') + (extras?'|X'+extras:'') + (rec?'|M'+encodeURIComponent(rec):'');
 }
 function makeLink(paraDestino, codigo){ let base = location.href.split('?')[0].split('#')[0]; return base+'?para='+paraDestino+'#'+encodeURIComponent(codigo); }
+function gerarLinkMae(quem){
+  let codigo = makeCodigo();
+  let link = makeLink(quem, codigo);
+  let box=document.getElementById('linkMaeBox'); box.classList.remove('hidden');
+  box.innerHTML=`Mande esse código pra <b>${quem==='soso'?'Soso':'Rafa'}</b>:<br><span class="codigo">${codigo}</span><br><button onclick="copiarLink('${link}')" style="padding:10px 14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar código / link</button>`;
+}
+function gerarLinkFilha(){
+  let codigo = makeCodigo();
+  let base = location.href.split('?')[0].split('#')[0];
+  let link = base+'#'+encodeURIComponent(codigo);
+  document.querySelectorAll('#linkFilhaBox, #linkFilhaBox2').forEach(b=>{b.classList.remove('hidden'); b.innerHTML=`Mande esse código pra mamãe:<br><span class="codigo">${codigo}</span><br><button onclick="copiarLink('${link}')" style="padding:10px 14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar código / link</button>`;});
+}
+function copiarLink(l){ if(navigator.clipboard) navigator.clipboard.writeText(l); toast('Copiado! Cola no WhatsApp 📋'); }
 function importarCodigo(v){ try{ aplicarCodigo(v); toast('Importado! ✅ Ranking atualizado.'); }catch(e){ toast('Código inválido, tenta de novo'); } }
 function aplicarCodigo(codigo){
   codigo = decodeURIComponent(codigo).replace(/^.*#/,'');
