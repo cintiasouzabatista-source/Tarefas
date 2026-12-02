@@ -20,8 +20,8 @@ h1{color:#7c3aed;margin:0;font-size:22px} .sub{color:#666;font-size:13px}
 textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:6px} .send{background:#7c3aed;color:#fff;width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;margin-top:8px}
 .small{font-size:12px;color:#666} .hidden{display:none} .pill{background:#7c3aed;color:#fff;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
 .del{border:0;background:none;font-size:16px;cursor:pointer}
-.linkBox{background:#f0fdf4;border:2px dashed #22c55e;padding:12px;border-radius:10px;margin-top:8px;text-align:center}
-.codigo{font-size:26px;font-weight:800;letter-spacing:1px;background:#fff;padding:8px 12px;border-radius:10px;display:inline-block;margin:8px 0;border:2px solid #22c55e;word-break:break-all}
+.linkBox{background:#f0fdf4;border:2px dashed #22c55e;padding:10px;border-radius:10px;margin-top:8px;text-align:center}
+.codigo{font-size:11px;color:#666;background:#fff;padding:6px 8px;border-radius:8px;display:block;margin:6px 0;border:1px solid #ddd;word-break:break-all;max-height:40px;overflow:hidden}
 .modalBg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
 .modalBg.open{display:flex}
 .modal{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:18px}
@@ -134,6 +134,7 @@ function abrirModal(titulo,texto,placeholder,acao,valor=''){ document.getElement
 function fecharModal(){ document.getElementById('modalBg').classList.remove('open'); }
 function confirmarModal(){ let v=document.getElementById('modalInput').value.trim(); fecharModal(); if(modalAcao) modalAcao(v); }
 function ordenarTarefas(){ tarefas.sort((a,b)=>a.localeCompare(b,'pt-BR')); }
+function getExtras(){ return tarefas.filter(t=>!DEFAULT.includes(t)); }
 function save(){ ordenarTarefas(); localStorage.setItem('tarefas',JSON.stringify(tarefas));localStorage.setItem('feito',JSON.stringify(feito));localStorage.setItem('recados',JSON.stringify(recadosArr));localStorage.setItem('humores',JSON.stringify(humores));render();}
 function show(v){ if(modoTravado) v=modoTravado; ['mae','soso','rafa'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==v)); ['Mae','Soso','Rafa'].forEach(n=>document.getElementById('t'+n).classList.toggle('on',n.toLowerCase()===v)); }
 function render(){
@@ -170,45 +171,59 @@ document.getElementById('recados').innerHTML=convMae;
 function responder(idx){ let v=document.getElementById('resp-'+idx).value.trim(); if(!v) return toast('Escreva a resposta primeiro'); recadosArr[idx].resposta=v; save(); toast('Resposta salva!'); }
 function toggle(i,quem){feito[i+'-'+quem]=!feito[i+'-'+quem]; save();}
 function abrirModalTarefa(){ abrirModal('Nova tarefa','Digite a tarefa - vai entrar em ordem alfabética:','Ex: Ligar as luzes Natal',(v)=>{ if(v){tarefas.push(v); save();} }); }
-function abrirModalImportar(){ abrirModal('Importar delas','Cole o código curtinho que ela mandou:','Ex: S0,2,5|R1,3',(v)=>{ if(v) importarCodigo(v); }); }
+function abrirModalImportar(){ abrirModal('Importar delas','Cole o código curtinho que ela mandou:','Ex: S1a|R2',(v)=>{ if(v) importarCodigo(v); }); }
 function delTask(i){ abrirModal('Excluir tarefa','Tem certeza? Digite SIM para excluir:','SIM',(v)=>{ if(v.toLowerCase()==='sim'){ tarefas.splice(i,1); let nf={}; Object.keys(feito).forEach(k=>{let [idx,q]=k.split('-'); idx=parseInt(idx); if(idx<i) nf[k]=feito[k]; if(idx>i) nf[(idx-1)+'-'+q]=feito[k];}); feito=nf; save(); } }); }
 function mood(qu,btn,txt){humores[qu]=txt; document.querySelectorAll('#faces'+qu.charAt(0).toUpperCase()+qu.slice(1)+' button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); localStorage.setItem('humores',JSON.stringify(humores)); toast('Humor salvo: '+txt);}
 function enviarRecado(quem){let id=quem==='Soso'?'msgSoso':'msgRafa'; let t=document.getElementById(id).value.trim(); if(!t) return toast('Escreva o recadinho primeiro 💌'); recadosArr.push({quem,texto:t,humor:humores[quem.toLowerCase()]||''}); document.getElementById(id).value=''; save(); toast('Recado salvo!');}
+// CÓDIGO MINÚSCULO - usa máscara em base36 em vez de lista de números
+function maskPara(quem){
+  let mask = 0;
+  tarefas.forEach((_,i)=>{ if(feito[i+'-'+quem]) mask |= (1<<i); });
+  return mask.toString(36);
+}
+function maskDe(str, quem){
+  let mask = parseInt(str,36)||0;
+  tarefas.forEach((_,i)=>{ if(mask & (1<<i)) feito[i+'-'+quem]=true; });
+}
 function makeCodigo(){
-  let s=[], r=[];
-  tarefas.forEach((_,i)=>{ if(feito[i+'-Soso']) s.push(i); if(feito[i+'-Rafa']) r.push(i); });
-  let extras = tarefas.slice(DEFAULT.length).join('~');
+  let extras = getExtras().join('~');
   let rec = recadosArr.map(x=>x.quem+'#'+x.texto+'#'+(x.resposta||'')).join('~');
-  return 'S'+s.join(',')+'|R'+r.join(',') + (extras?'|X'+extras:'') + (rec?'|M'+encodeURIComponent(rec):'');
+  let c = 'S'+maskPara('Soso')+'|R'+maskPara('Rafa');
+  if(extras) c+='|X'+extras;
+  if(rec) c+='|M'+encodeURIComponent(rec);
+  return c;
 }
 function makeLink(paraDestino, codigo){ let base = location.href.split('?')[0].split('#')[0]; return base+'?para='+paraDestino+'#'+encodeURIComponent(codigo); }
 function gerarLinkMae(quem){
   let codigo = makeCodigo();
   let link = makeLink(quem, codigo);
   let box=document.getElementById('linkMaeBox'); box.classList.remove('hidden');
-  box.innerHTML=`Mande esse código pra <b>${quem==='soso'?'Soso':'Rafa'}</b>:<br><span class="codigo">${codigo}</span><br><button onclick="copiarLink('${link}')" style="padding:10px 14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar código / link</button>`;
+  box.innerHTML=`Mande pra <b>${quem==='soso'?'Soso':'Rafa'}</b>:<br><span class="codigo">${codigo}</span><button onclick="copiarLink('${link}')" style="padding:10px 14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar código / link</button><div class="small">Código minúsculo, só copiar.</div>`;
 }
 function gerarLinkFilha(){
   let codigo = makeCodigo();
   let base = location.href.split('?')[0].split('#')[0];
   let link = base+'#'+encodeURIComponent(codigo);
-  document.querySelectorAll('#linkFilhaBox, #linkFilhaBox2').forEach(b=>{b.classList.remove('hidden'); b.innerHTML=`Mande esse código pra mamãe:<br><span class="codigo">${codigo}</span><br><button onclick="copiarLink('${link}')" style="padding:10px 14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar código / link</button>`;});
+  document.querySelectorAll('#linkFilhaBox, #linkFilhaBox2').forEach(b=>{b.classList.remove('hidden'); b.innerHTML=`Mande pra mamãe:<br><span class="codigo">${codigo}</span><button onclick="copiarLink('${link}')" style="padding:10px 14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700">📋 Copiar código / link</button>`;});
 }
 function copiarLink(l){ if(navigator.clipboard) navigator.clipboard.writeText(l); toast('Copiado! Cola no WhatsApp 📋'); }
 function importarCodigo(v){ try{ aplicarCodigo(v); toast('Importado! ✅ Ranking atualizado.'); }catch(e){ toast('Código inválido, tenta de novo'); } }
 function aplicarCodigo(codigo){
   codigo = decodeURIComponent(codigo).replace(/^.*#/,'');
   let partes = codigo.split('|');
-  let s=[], r=[], extras=[], rec=[];
+  let s='', r='', extras=[], rec=[];
   partes.forEach(p=>{
-    if(p.startsWith('S')) s = p.slice(1) ? p.slice(1).split(',').filter(x=>x!=='').map(Number) : [];
-    else if(p.startsWith('R')) r = p.slice(1) ? p.slice(1).split(',').filter(x=>x!=='').map(Number) : [];
+    if(p.startsWith('S')) s = p.slice(1);
+    else if(p.startsWith('R')) r = p.slice(1);
     else if(p.startsWith('X')) extras = p.slice(1).split('~').filter(x=>x);
     else if(p.startsWith('M')) rec = decodeURIComponent(p.slice(1)).split('~');
   });
+  // Se for código antigo com vírgula, converte
   tarefas=[...DEFAULT, ...extras];
   ordenarTarefas();
-  feito={}; s.forEach(i=>feito[i+'-Soso']=true); r.forEach(i=>feito[i+'-Rafa']=true);
+  feito={};
+  if(s.includes(',')){ s.split(',').filter(x=>x!=='').map(Number).forEach(i=>feito[i+'-Soso']=true); } else { maskDe(s,'Soso'); }
+  if(r.includes(',')){ r.split(',').filter(x=>x!=='').map(Number).forEach(i=>feito[i+'-Rafa']=true); } else { maskDe(r,'Rafa'); }
   if(rec.length) recadosArr = rec.map(t=>{ let [quem,texto,resposta]=t.split('#'); return {quem,texto,resposta:resposta||''}; });
   save();
 }
